@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q'd Up Content Dashboard - CSTG 231</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --success: #06D6A0;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --border: #DEE2E6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .episode-title {
+            margin-top: 20px;
+        }
+
+        .episode-title h1 {
+            font-size: 28px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .episode-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .episode-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .progress-line-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-step {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step:hover {
+            transform: scale(1.05);
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active .step-circle,
+        .progress-step.completed .step-circle {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        .progress-step.active .step-label,
+        .progress-step.completed .step-label {
+            color: var(--success);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .content-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .title-icon {
+            font-size: 40px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        /* Asset Grid */
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .asset-item {
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .asset-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .asset-thumbnail {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+        }
+
+        .asset-info h3 {
+            font-size: 18px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .asset-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .asset-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: var(--light);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .asset-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Clip Library */
+        .clip-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--border);
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--secondary);
+        }
+
+        /* Copy Box */
+        .copy-box {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .copy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .copy-title {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .copy-content {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--dark);
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .copy-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Accordion */
+        .accordion-item {
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background: var(--light);
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-header:hover {
+            background: #e9ecef;
+        }
+
+        .accordion-header h3 {
+            font-size: 18px;
+            color: var(--dark);
+        }
+
+        .accordion-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 2000px;
+        }
+
+        .accordion-body {
+            padding: 25px;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: var(--light);
+        }
+
+        .checklist-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checklist-item.completed .checklist-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checklist-item.completed .checklist-checkbox::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+        }
+
+        .checklist-item.completed .checklist-text {
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+
+        .checklist-text {
+            flex: 1;
+            font-size: 15px;
+            color: var(--dark);
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--dark);
+            transform: rotate(90deg);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 15px;
+            z-index: 2000;
+            animation: slideIn 0.5s ease;
+        }
+
+        .toast.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .progress-steps {
+                overflow-x: auto;
+            }
+
+            .progress-step {
+                min-width: 80px;
+            }
+
+            .asset-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">Q'D UP 🎬</div>
+                <div class="status-badge">
+                    <span>✓</span>
+                    <span>Ready to Publish</span>
+                </div>
+            </div>
+            <div class="episode-title">
+                <h1>CSTG 231: How AI is Transforming Call Centers</h1>
+                <div class="episode-meta">
+                    <span>📅 Delivered: October 7, 2025</span>
+                    <span>⏱️ Duration: 45:23</span>
+                    <span>📦 32 Assets Delivered</span>
+                    <span>💾 Total Size: 3.8 GB</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="progress-container">
+            <div class="progress-title">Your Content Journey</div>
+            <div class="progress-steps">
+                <div class="progress-line">
+                    <div class="progress-line-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Primary Assets</div>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Social Clips</div>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Marketing Copy</div>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Graphics</div>
+                </div>
+                <div class="progress-step" data-step="5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Publishing Plan</div>
+                </div>
+                <div class="progress-step" data-step="6">
+                    <div class="step-circle">6</div>
+                    <div class="step-label">Launch!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Primary Assets -->
+        <div class="content-card active" id="step-1">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">📹</span>
+                    <span>Primary Assets</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadAll(1)">📥 Download All</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">Video Formats</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">Audio File</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Platform Ready</div>
+                </div>
+            </div>
+
+            <div class="asset-grid">
+                <div class="asset-item" onclick="openModal('podcast-audio')">
+                    <div class="asset-thumbnail">🎙️</div>
+                    <div class="asset-info">
+                        <h3>Podcast Audio (All Platforms)</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 45:23</span>
+                            <span>💾 104 MB</span>
+                            <span>🎵 MP3</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Apple Podcasts</span>
+                            <span class="tag">Spotify</span>
+                            <span class="tag">Google</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-outline btn-sm">👁️ Preview</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item" onclick="openModal('youtube-hd')">
+                    <div class="asset-thumbnail">📺</div>
+                    <div class="asset-info">
+                        <h3>YouTube Video (HD)</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 45:23</span>
+                            <span>💾 890 MB</span>
+                            <span>🎬 1080p</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">SEO Optimized</span>
+                            <span class="tag">Chapters</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-outline btn-sm">👁️ Preview</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item" onclick="openModal('youtube-4k')">
+                    <div class="asset-thumbnail">🎥</div>
+                    <div class="asset-info">
+                        <h3>YouTube Video (4K)</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 45:23</span>
+                            <span>💾 2.1 GB</span>
+                            <span>🎬 4K</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Premium Quality</span>
+                            <span class="tag">Color Graded</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-outline btn-sm">👁️ Preview</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <div></div>
+                <button class="btn btn-success" onclick="nextStep()">Next: Social Clips →</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Social Clips -->
+        <div class="content-card" id="step-2">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">🎬</span>
+                    <span>Social Content Library</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadAll(2)">📥 Download All Clips</button>
+                </div>
+            </div>
+
+            <div class="clip-filters">
+                <button class="filter-btn active" data-filter="all">All Clips</button>
+                <button class="filter-btn" data-filter="linkedin">LinkedIn</button>
+                <button class="filter-btn" data-filter="instagram">Instagram</button>
+                <button class="filter-btn" data-filter="tiktok">TikTok</button>
+                <button class="filter-btn" data-filter="youtube">YouTube</button>
+            </div>
+
+            <div class="asset-grid">
+                <div class="asset-item clip-item" data-platforms="linkedin instagram youtube">
+                    <div class="asset-thumbnail">🔥</div>
+                    <div class="asset-info">
+                        <h3>Clip 01: "Stop the Hold Times"</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 0:58</span>
+                            <span>🔥 High Engagement</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">16:9 Landscape</span>
+                            <span class="tag">9:16 Vertical</span>
+                            <span class="tag">1:1 Square</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('clip-1')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item clip-item" data-platforms="linkedin youtube">
+                    <div class="asset-thumbnail">💡</div>
+                    <div class="asset-info">
+                        <h3>Clip 02: "AI Enhances, Not Replaces"</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 2:15</span>
+                            <span>💡 Educational</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">16:9 Landscape</span>
+                            <span class="tag">9:16 Vertical</span>
+                            <span class="tag">1:1 Square</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('clip-2')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item clip-item" data-platforms="linkedin youtube instagram">
+                    <div class="asset-thumbnail">📊</div>
+                    <div class="asset-info">
+                        <h3>Clip 03: "Data-Driven Scheduling"</h3>
+                        <div class="asset-meta">
+                            <span>⏱️ 1:42</span>
+                            <span>📊 Tactical</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">16:9 Landscape</span>
+                            <span class="tag">9:16 Vertical</span>
+                            <span class="tag">1:1 Square</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('clip-3')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button class="btn btn-success" onclick="nextStep()">Next: Marketing Copy →</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Marketing Copy -->
+        <div class="content-card" id="step-3">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">✍️</span>
+                    <span>Marketing Copy</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="exportAllCopy()">📄 Export All Copy</button>
+                </div>
+            </div>
+
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <h3>📺 YouTube Copy</h3>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">📝 Title (SEO Optimized)</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('youtube-title')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="youtube-title">How AI is Transforming Call Centers in HVAC & Plumbing | Tyson Chen & Matt Pozda</div>
+                            <div class="copy-stats">
+                                <span>Character Count: 82/100</span>
+                                <span>SEO Score: ⭐⭐⭐⭐</span>
+                                <span>CTR Prediction: High</span>
+                            </div>
+                        </div>
+
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">📄 Description</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('youtube-desc')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="youtube-desc">Long hold times, missed calls, and frustrated customers are growth killers in the trades...
+
+⏱️ TIMESTAMPS:
+0:00 - Introduction
+3:15 - Why Long Hold Times Cost You
+8:42 - How AI Filters Junk Calls
+15:30 - Real Results: 40% Reduction in Turnover
+...
+
+#AI #CallCenter #HVAC #Plumbing</div>
+                            <div class="copy-stats">
+                                <span>Word Count: 450</span>
+                                <span>Keywords: 8 primary</span>
+                            </div>
+                        </div>
+
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">🏷️ Tags (15)</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('youtube-tags')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="youtube-tags">AI call center, HVAC business, plumbing business, home services, call center optimization, AI for contractors, CSR training, booking rate optimization, trades business growth, contractor leadership, service business operations, AI customer service, call center AI, HVAC operations, plumbing operations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <h3>🔵 LinkedIn Post</h3>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">LinkedIn Announcement Post</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('linkedin-post')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="linkedin-post">🎙️ NEW EPISODE: The AI Call Center Strategy for Trades Companies
+
+Long hold times. Missed calls. Burned-out CSRs. Sound familiar?
+
+I just sat down with Tyson Chen (Avoca) and Matt Pozda (Call Dad) to unpack how AI is changing the game for HVAC, plumbing, and home services call centers.
+
+Here's what most people get wrong about AI in call centers:
+
+They think it's about cutting headcount.
+
+It's not.
+
+The contractors seeing results are using AI to OPTIMIZE their teams—not replace them...
+
+What's your biggest call center challenge right now? Drop it below 👇
+
+#HomeServices #Leadership #AI #HVAC #Plumbing</div>
+                            <div class="copy-stats">
+                                <span>Character Count: 1,687/3000</span>
+                                <span>Hashtags: 5</span>
+                                <span>CTA: Question</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <h3>📸 Instagram Caption</h3>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">Instagram Caption</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('instagram-caption')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="instagram-caption">Is AI coming for call center jobs in the trades? 🤖
+
+NOT the way you think.
+
+New episode with Tyson Chen and Matt Pozda drops the truth about AI in HVAC and plumbing call centers 🎙️
+
+Here's the strategy smart contractors are using:
+
+✅ AI handles junk calls (spam, wrong numbers)
+✅ CSRs focus on bookings that actually matter
+✅ Less burnout = lower turnover = better results
+
+Full episode 🔗 in bio
+
+Have you tried AI in your business yet? What's holding you back? Drop a comment 👇
+
+#HVAC #Plumbing #HomeServices #AI #BusinessGrowth #CallCenter</div>
+                            <div class="copy-stats">
+                                <span>Character Count: 1,076/2200</span>
+                                <span>Hashtags: 14</span>
+                                <span>Emojis: Optimized</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button class="btn btn-success" onclick="nextStep()">Next: Graphics →</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Graphics -->
+        <div class="content-card" id="step-4">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">🎨</span>
+                    <span>Graphics & Thumbnails</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadAll(4)">📥 Download All Graphics</button>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px; color: var(--dark);">YouTube Thumbnails</h2>
+            <p style="margin-bottom: 30px; color: var(--gray);">We've created 3 versions. Test them to see which performs best!</p>
+
+            <div class="asset-grid">
+                <div class="asset-item">
+                    <div class="asset-thumbnail" style="background: linear-gradient(45deg, #FF0000, #8B0000);">🎯</div>
+                    <div class="asset-info">
+                        <h3>Option 1: "Stop The Hold Times"</h3>
+                        <div class="asset-meta">
+                            <span>📊 CTR: 8.1%</span>
+                            <span>🎨 Bold Style</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">High Contrast</span>
+                            <span class="tag">Attention-Grabbing</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-success btn-sm">✓ Use This</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item">
+                    <div class="asset-thumbnail" style="background: linear-gradient(45deg, #FFA500, #FF8C00);">⭐</div>
+                    <div class="asset-info">
+                        <h3>Option 2: "Faster Calls, More Jobs"</h3>
+                        <div class="asset-meta">
+                            <span>📊 CTR: 7.8%</span>
+                            <span>🎨 Value Focus</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Professional</span>
+                            <span class="tag">Clear Message</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-success btn-sm">✓ Use This</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item" style="border-color: var(--success); box-shadow: 0 5px 20px rgba(6, 214, 160, 0.3);">
+                    <div class="asset-thumbnail" style="background: linear-gradient(45deg, #004E89, #002855);">👔</div>
+                    <div class="asset-info">
+                        <h3>Option 3: Professional Authority ⭐</h3>
+                        <div class="asset-meta">
+                            <span>📊 CTR: 8.9%</span>
+                            <span>🎨 B2B Focus</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">RECOMMENDED</span>
+                            <span class="tag">Authority</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm">📥 Download</button>
+                            <button class="btn btn-success btn-sm">✓ Use This</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin: 40px 0 20px; color: var(--dark);">Quote Graphics</h2>
+            <p style="margin-bottom: 30px; color: var(--gray);">3 shareable quotes, each in 4 formats</p>
+
+            <div class="asset-grid">
+                <div class="asset-item">
+                    <div class="asset-thumbnail">💬</div>
+                    <div class="asset-info">
+                        <h3>Quote 1: "AI Enhances"</h3>
+                        <div class="asset-meta">
+                            <span>📱 4 formats</span>
+                            <span>🎨 12 files</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Instagram</span>
+                            <span class="tag">LinkedIn</span>
+                            <span class="tag">Twitter</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('quote-1')">View All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item">
+                    <div class="asset-thumbnail">⏱️</div>
+                    <div class="asset-info">
+                        <h3>Quote 2: "Hold Times Cost"</h3>
+                        <div class="asset-meta">
+                            <span>📱 4 formats</span>
+                            <span>🎨 12 files</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Instagram</span>
+                            <span class="tag">LinkedIn</span>
+                            <span class="tag">Twitter</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('quote-2')">View All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-item">
+                    <div class="asset-thumbnail">📊</div>
+                    <div class="asset-info">
+                        <h3>Quote 3: "Install Opportunity"</h3>
+                        <div class="asset-meta">
+                            <span>📱 4 formats</span>
+                            <span>🎨 12 files</span>
+                        </div>
+                        <div class="asset-tags">
+                            <span class="tag">Instagram</span>
+                            <span class="tag">LinkedIn</span>
+                            <span class="tag">Twitter</span>
+                        </div>
+                        <div class="asset-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openModal('quote-3')">View All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button class="btn btn-success" onclick="nextStep()">Next: Publishing Plan →</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Publishing Plan -->
+        <div class="content-card" id="step-5">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">📋</span>
+                    <span>4-Week Publishing Plan</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="exportCalendar()">📅 Export to Calendar</button>
+                </div>
+            </div>
+
+            <div class="accordion-item active">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <h3>📅 Week 1: Launch Week</h3>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <h3 style="margin-bottom: 20px;">Day 1 - Tuesday, Oct 8 (Launch Day)</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>9:00 AM</strong> - Publish YouTube video (use Thumbnail Option 3, paste full description, add all 15 tags)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>9:00 AM</strong> - Publish podcast episode to all platforms (Apple, Spotify, Google)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>10:00 AM</strong> - Post LinkedIn announcement (use pre-written copy, attach Clip 01)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>2:00 PM</strong> - Instagram Stories (3-5 slides: announcement, clip preview, poll, link)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>4:00 PM</strong> - Email newsletter to subscribers</div>
+                            </li>
+                        </ul>
+
+                        <h3 style="margin: 30px 0 20px;">Day 2 - Wednesday</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>10:00 AM</strong> - Instagram Feed (post Clip 01, 9:16 vertical)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>1:00 PM</strong> - Twitter/X announcement with clip</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>Evening</strong> - Respond to all comments (first 24 hours critical)</div>
+                            </li>
+                        </ul>
+
+                        <h3 style="margin: 30px 0 20px;">Day 3 - Thursday</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>11:00 AM</strong> - LinkedIn post Clip 02 (16:9 landscape)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>3:00 PM</strong> - Instagram Stories (repost Quote Graphic 1)</div>
+                            </li>
+                        </ul>
+
+                        <h3 style="margin: 30px 0 20px;">Day 4 - Friday</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>10:00 AM</strong> - Post Quote Graphic 2 (Instagram & LinkedIn)</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text"><strong>2:00 PM</strong> - Twitter post Quote Graphic 3</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <h3>📅 Week 2-4: Sustained Promotion</h3>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <h3 style="margin-bottom: 20px;">Week 2 Focus: Repurpose Top Performers</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Identify best-performing clips from Week 1 analytics</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Repost top clip with new caption angle</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Create Instagram carousel with key takeaways</div>
+                            </li>
+                        </ul>
+
+                        <h3 style="margin: 30px 0 20px;">Week 3 Focus: Micro-Content</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Daily Instagram story reminders</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Guest cross-promotion coordination</div>
+                            </li>
+                        </ul>
+
+                        <h3 style="margin: 30px 0 20px;">Week 4 Focus: Long-tail</h3>
+                        <ul class="checklist">
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Email follow-up campaign</div>
+                            </li>
+                            <li class="checklist-item" onclick="toggleCheckbox(this)">
+                                <div class="checklist-checkbox"></div>
+                                <div class="checklist-text">Community sharing (Reddit, LinkedIn groups)</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button class="btn btn-success" onclick="nextStep()">Next: Launch! →</button>
+            </div>
+        </div>
+
+        <!-- Step 6: Launch Summary -->
+        <div class="content-card" id="step-6">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="title-icon">🚀</span>
+                    <span>Ready to Launch!</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; padding: 40px 0;">
+                <div style="font-size: 80px; margin-bottom: 20px;">🎉</div>
+                <h2 style="font-size: 36px; color: var(--dark); margin-bottom: 20px;">You're All Set!</h2>
+                <p style="font-size: 18px; color: var(--gray); margin-bottom: 40px;">Everything you need to launch this episode is ready to go.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">32</div>
+                    <div class="stat-label">Total Assets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">5,000+</div>
+                    <div class="stat-label">Words of Copy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">Graphics</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4 Week</div>
+                    <div class="stat-label">Publishing Plan</div>
+                </div>
+            </div>
+
+            <div style="background: var(--light); border-radius: 15px; padding: 40px; margin: 40px 0;">
+                <h3 style="margin-bottom: 20px; color: var(--dark);">📋 Final Checklist</h3>
+                <ul class="checklist">
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Downloaded all primary assets</div>
+                    </li>
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Reviewed all social clips</div>
+                    </li>
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Copied marketing copy for all platforms</div>
+                    </li>
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Selected YouTube thumbnail</div>
+                    </li>
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Scheduled Week 1 posts in calendar</div>
+                    </li>
+                    <li class="checklist-item" onclick="toggleCheckbox(this)">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-text">Coordinated with guest on cross-promotion</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn btn-success" style="font-size: 18px; padding: 20px 40px;" onclick="showToast('🚀 Launch Checklist Sent! Check your email for your publishing schedule.')">🚀 Send Me Launch Checklist</button>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button class="btn btn-primary" onclick="goToStep(1)">↻ Review All Assets</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">×</span>
+            <div id="modal-body">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            initializeFilters();
+        });
+
+        // Progress Management
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const percentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progressFill.style.width = percentage + '%';
+
+            // Update step circles
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                const stepNum = index + 1;
+                step.classList.remove('active', 'completed');
+                
+                if (stepNum === currentStep) {
+                    step.classList.add('active');
+                } else if (stepNum < currentStep) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function goToStep(step) {
+            currentStep = step;
+            showStep(currentStep);
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.content-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            // Show current step
+            document.getElementById('step-' + step).classList.add('active');
+
+            // Update progress
+            updateProgress();
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Progress step click handlers
+        document.querySelectorAll('.progress-step').forEach(step => {
+            step.addEventListener('click', function() {
+                const stepNum = parseInt(this.dataset.step);
+                goToStep(stepNum);
+            });
+        });
+
+        // Accordion
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const wasActive = item.classList.contains('active');
+            
+            // Close all accordions
+            document.querySelectorAll('.accordion-item').forEach(acc => {
+                acc.classList.remove('active');
+            });
+
+            // Open clicked accordion if it wasn't active
+            if (!wasActive) {
+                item.classList.add('active');
+            }
+        }
+
+        // Checklist
+        function toggleCheckbox(item) {
+            item.classList.toggle('completed');
+            updateChecklistProgress();
+        }
+
+        function updateChecklistProgress() {
+            const total = document.querySelectorAll('.checklist-item').length;
+            const completed = document.querySelectorAll('.checklist-item.completed').length;
+            const percentage = (completed / total) * 100;
+            
+            // You could update a progress bar here if desired
+            console.log('Checklist progress:', percentage + '%');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('✓ Copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.classList.add('active');
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Modal
+        function openModal(contentType) {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            
+            // Different modal content based on type
+            let content = '';
+            
+            switch(contentType) {
+                case 'clip-1':
+                    content = `
+                        <h2 style="margin-bottom: 20px;">🎬 Clip 01: "Stop the Hold Times"</h2>
+                        <div style="aspect-ratio: 16/9; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 30px;">
+                            <span style="font-size: 80px;">▶️</span>
+                        </div>
+                        <div class="copy-box">
+                            <div class="copy-header">
+                                <span class="copy-title">LinkedIn Caption</span>
+                                <button class="btn btn-sm btn-primary" onclick="copyToClipboard('modal-copy-1')">📋 Copy</button>
+                            </div>
+                            <div class="copy-content" id="modal-copy-1">Long hold times are silent revenue killers in the trades...
+
+#HomeServices #HVAC #Plumbing #AI</div>
+                        </div>
+                        <h3 style="margin: 30px 0 15px;">Available Formats:</h3>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <button class="btn btn-primary">📥 16:9 Landscape</button>
+                            <button class="btn btn-primary">📥 9:16 Vertical</button>
+                            <button class="btn btn-primary">📥 1:1 Square</button>
+                        </div>
+                    `;
+                    break;
+                default:
+                    content = '<h2>Content Preview</h2><p>Detailed information would appear here.</p>';
+            }
+            
+            modalBody.innerHTML = content;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Close modal on background click
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Filter functionality
+        function initializeFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active state
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Filter clips
+                    const filter = this.dataset.filter;
+                    document.querySelectorAll('.clip-item').forEach(clip => {
+                        if (filter === 'all' || clip.dataset.platforms.includes(filter)) {
+                            clip.style.display = 'block';
+                        } else {
+                            clip.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        }
+
+        // Download functions
+        function downloadAll(step) {
+            showToast('📦 Preparing download... This may take a moment.');
+            // In production, this would trigger a zip download
+            setTimeout(() => {
+                showToast('✓ Download started! Check your downloads folder.');
+            }, 2000);
+        }
+
+        function exportAllCopy() {
+            showToast('📄 Exporting all marketing copy to Google Doc...');
+            setTimeout(() => {
+                showToast('✓ Copy exported! Check your email for the link.');
+            }, 2000);
+        }
+
+        function exportCalendar() {
+            showToast('📅 Exporting to calendar...');
+            setTimeout(() => {
+                showToast('✓ Calendar events added! Check your calendar app.');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
